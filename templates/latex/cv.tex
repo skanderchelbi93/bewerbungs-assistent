@@ -1,0 +1,89 @@
+\documentclass[11pt,a4paper,sans]{moderncv}
+% Lebenslauf template (moderncv banking). The agent fills every [[...]] from the
+% user's CV and profile.md. Rules: docs/rules.md. Keep it to max. 2 pages.
+% Tailored for: [[EMPLOYER]] - [[ROLE]] - ref [[REF]] - checked [[DATE]]
+\moderncvstyle{banking}
+\moderncvcolor{blue}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage[scale=0.82, top=1.5cm, bottom=1.5cm]{geometry}
+\usepackage{graphicx}
+
+\name{[[FIRST]]}{[[LAST]]}   % required by newer moderncv versions
+\title{Lebenslauf}
+
+\makeatletter
+\renewcommand*{\makecvtitle}{}
+\makeatother
+
+\begin{document}
+% --- HEADER: PHOTO | NAME | CONTACT (delete the photo minipage if no photo) ---
+\noindent
+\begin{minipage}[c]{0.18\textwidth}
+    \includegraphics[width=3.2cm, height=4.2cm, keepaspectratio]{[[PHOTO_FILE]]}
+\end{minipage}
+\begin{minipage}[c]{0.42\textwidth}
+    \vspace{5pt}
+    \hspace{10pt} {\huge \bfseries [[FIRST]] [[LAST]]} \\
+    \vspace{5pt}
+    \hspace{10pt} {\large \color{color1} [[SHORT HEADLINE, e.g. Informatik-Student (B.Sc.)]]}
+\end{minipage}
+\begin{minipage}[c]{0.40\textwidth}
+    \raggedleft
+    \small
+    \textbf{Kontaktdaten} \\
+    [[STREET]], [[POSTCODE CITY]] \\
+    [[PHONE]] \textbf{|} \textit{Mobil} \\
+    [[EMAIL]] \\
+    \textit{[[LINKEDIN OR DELETE LINE]]}
+\end{minipage}
+
+\vspace{0.5cm}
+
+% --- PROFIL (per job) ---
+\section{Profil}
+\cvitem{}{[[2-3 sentences: who you are, the strongest evidence for THIS job, availability e.g. "Verfügbar in Vollzeit ab 01.01.2027" or "Werkstudent, 20 h/Woche"]]}
+
+% --- KERNKOMPETENZEN (per job, 3-4 lines matched to the advert, each with evidence) ---
+\section{Kernkompetenzen für diese Position}
+\cvitem{[[NEED 1]]}{[[evidence with company/project names]]}
+\cvitem{[[NEED 2]]}{[[evidence]]}
+\cvitem{[[NEED 3]]}{[[evidence]]}
+
+% --- BERUFSERFAHRUNG (newest first; no blank lines inside a \cventry!) ---
+\section{Berufserfahrung}
+\cventry{[[Mon YYYY -- Mon YYYY]]}{[[Role]]}{[[Company]]}{[[City]]}{}{
+\begin{itemize}
+    \item [[what you did / achieved]]
+    \item [[what you did / achieved]]
+\end{itemize}}
+
+% --- AUSBILDUNG ---
+\section{Ausbildung}
+\cventry{[[Mon YYYY -- Mon YYYY (vsl.)]]}{[[Degree]]}{[[University]]}{}{}{
+\textbf{[[Thesis / Schwerpunkt]]:} [[short description; NO grade if the user said so]]}
+
+% --- PROJEKTE & ZERTIFIKATE (optional) ---
+\section{Projekte \& Zertifizierungen}
+\cventry{}{[[Project or certificate]]}{[[Organisation]]}{[[City]]}{}{
+\begin{itemize}
+    \item [[detail]]
+\end{itemize}}
+
+% --- TECHNISCHE KOMPETENZEN ---
+\section{Technische Kompetenzen}
+\cvitem{[[Category]]}{[[skills]]}
+\cvitem{[[Category]]}{[[skills]]}
+
+% --- SPRACHEN (own section, two per line, confirmed levels only) ---
+\section{Sprachen}
+\cvdoubleitem{Deutsch}{[[level, e.g. C1 -- verhandlungssicher]]}{[[Language]]}{[[level]]}
+\cvdoubleitem{Englisch}{[[level]]}{[[Language or leave empty]]}{[[level]]}
+
+% --- WEITERE ANGABEN (driving licence goes here) ---
+\section{Weitere Angaben}
+\cvitem{Führerschein}{[[Klasse B or delete]]}
+
+\end{document}

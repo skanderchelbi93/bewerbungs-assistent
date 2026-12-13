@@ -1,0 +1,2 @@
+# Keep public release bytes consistent across Windows, Linux and macOS.
+* text eol=lf

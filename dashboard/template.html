@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job matches</title>
+<meta name="claude:search" content="A personal job-search board in a frosted-glass style: translucent rounded boxes over soft coloured light, each holding a vacancy with the company logo, title, publication date, match score ring and application status. The viewer filters to jobs from the last 24 hours or 7 days, opens the advert with Apply, marks jobs as applied with a blue check, and presses Refresh to ask Claude to search again.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, polished, Apple-like — quiet confidence, lots of air.
+   IDEA: liquid glass: frosted boxes floating over soft pools of coloured light, like water under glass.
+   PICTURE: the job cards themselves — logo tile, title, score ring, two pill actions.
+   COLOUR and TYPE: pale cool ground with sky/mint/peach light; system blue #0071e3 for actions and "applied". SF/Inter.
+   LAYOUT: big title + glass stats, glass segmented control, two-column card grid. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef2f7,#07090d);--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#a1a1a6);
+ --glass:light-dark(rgba(255,255,255,.55),rgba(40,44,52,.45));--glass2:light-dark(rgba(255,255,255,.75),rgba(58,62,72,.55));
+ --edge:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14));--hair:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.08));
+ --shadow:light-dark(0 10px 40px rgba(30,50,90,.10),0 10px 40px rgba(0,0,0,.45));
+ --blue:light-dark(#0071e3,#2997ff);--blueSoft:light-dark(rgba(0,113,227,.12),rgba(41,151,255,.18));
+ --b1:light-dark(#9ed0ff,#0b3a66);--b2:light-dark(#b8f0de,#0b4a40);--b3:light-dark(#ffd6c2,#4a2a1c);--b4:light-dark(#d9e4ff,#16264d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100vh;position:relative}
+.water{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.water i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.water i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-12vw;background:var(--b1)}
+.water i:nth-child(2){width:38vw;height:38vw;right:-8vw;top:8vh;background:var(--b2)}
+.water i:nth-child(3){width:34vw;height:34vw;left:30vw;top:55vh;background:var(--b3)}
+.water i:nth-child(4){width:40vw;height:40vw;right:5vw;bottom:-15vw;background:var(--b4)}
+@media(prefers-reduced-motion:no-preference){.water i{animation:drift 26s ease-in-out infinite alternate}.water i:nth-child(2){animation-duration:32s}.water i:nth-child(3){animation-duration:38s}@keyframes drift{to{transform:translate(4vw,3vh) scale(1.08)}}}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,52px) max(4vw,16px) 48px}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid var(--edge);box-shadow:var(--shadow),inset 0 1px 0 var(--edge);border-radius:26px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px}
+.eyebrow{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 4px}
+h1{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;font-size:clamp(34px,5.4vw,52px);line-height:1.04;letter-spacing:-.025em;font-weight:700;margin:0;text-wrap:balance}
+.sub{color:var(--mute);margin:8px 0 0;font-size:16px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--edge);color:var(--ink);background:var(--glass2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);text-decoration:none;transition:transform .15s ease,background .2s}
+.pill:active{transform:scale(.97)}
+.pill.primary{background:var(--blue);border-color:transparent;color:#fff}
+.pill:disabled{opacity:.55;cursor:default}
+.pill svg{width:18px;height:18px}
+.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.refresh{display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:360px}
+.refresh small{color:var(--mute);font-size:13px;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:28px 0 22px}
+.stat{padding:18px 20px}
+.stat b{display:block;font-size:clamp(28px,3.4vw,38px);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.stat span{color:var(--mute);font-size:14px;font-weight:500}
+.stat.hi b{color:var(--blue)}
+.bar{position:sticky;top:10px;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px;margin-bottom:22px;border-radius:22px}
+.seg{display:flex;padding:4px;border-radius:999px;background:var(--hair);gap:2px}
+.seg button{border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--mute);min-height:38px;padding:0 16px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--glass2);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.10)}
+.bar input[type=search],.bar select{font:inherit;font-size:16px;color:var(--ink);background:var(--hair);border:0;border-radius:999px;min-height:44px;padding:0 16px}
+.bar input[type=search]{flex:1 1 200px}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--mute);min-height:44px;padding:0 6px;cursor:pointer}
+.tog input{accent-color:var(--blue);width:18px;height:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{padding:20px 20px 18px;display:flex;flex-direction:column;gap:12px;transition:transform .25s ease,box-shadow .25s ease}
+@media(hover:hover){.card:hover{transform:translateY(-3px)}}
+.card.done{opacity:.72}
+.top{display:grid;grid-template-columns:56px minmax(0,1fr) 58px;gap:14px;align-items:start}
+.logo{width:56px;height:56px;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.05)}
+.logo img{width:72%;height:72%;object-fit:contain}
+.logo.ini{color:#fff;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.ttl{font-size:18px;font-weight:600;line-height:1.28;letter-spacing:-.01em;margin:0}
+.emp{color:var(--mute);font-size:14px;margin:3px 0 0}
+.ring{position:relative;width:58px;height:58px}
+.ring svg{width:58px;height:58px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--hair);white-space:nowrap}
+.chip.new{background:var(--blue);color:#fff;font-weight:700}
+.chip.money{font-weight:600}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+.status i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.6}
+.status.yes{color:var(--blue)}.status.yes i{opacity:1}
+.acts{display:flex;gap:10px;margin-top:2px}
+.acts .pill{flex:1}
+.mark .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--blue);display:grid;place-items:center;transition:background .2s}
+.mark[aria-pressed=true]{background:var(--blueSoft);color:var(--blue);border-color:transparent}
+.mark[aria-pressed=true] .ck{background:var(--blue)}
+.mark[aria-pressed=true] .ck::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+details{border-top:1px solid var(--hair);padding-top:8px}
+summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--blue);min-height:32px;display:flex;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"›";margin-left:6px;transition:transform .2s}details[open] summary::after{transform:rotate(90deg)}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.part span{display:block;font-size:12px;color:var(--mute)}
+.part .t{height:6px;border-radius:9px;background:var(--hair);overflow:hidden;margin-top:4px}
+.part .t i{display:block;height:100%;background:var(--blue);border-radius:9px}
+details p{margin:6px 0;font-size:14px}
+.small{font-size:12.5px;color:var(--mute)}
+.folder{font-size:13px;font-weight:600;color:var(--blue)}
+.msg{grid-column:1/-1;padding:28px;text-align:center;color:var(--mute)}
+.foot{color:var(--mute);font-size:13px;margin:26px 4px 0;max-width:85ch}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.refresh{align-items:stretch;max-width:none;width:100%}.refresh small{text-align:left}.top{grid-template-columns:48px minmax(0,1fr) 52px}.logo{width:48px;height:48px;border-radius:14px}.bar{position:static}.seg{width:100%}.seg button{flex:1;padding:0 8px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:light-dark(#fbfcfe,#1a1d24)}}
+</style>
+</head>
+<body>
+<div class="water" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow" id="mEye">Job search</p>
+      <h1 id="mTitle">Your job matches</h1>
+      <p class="sub" id="mSub"></p>
+    </div>
+    <div class="refresh">
+      <button class="pill primary" id="refBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Refresh search</button>
+      <small id="refState">Last search: –</small>
+    </div>
+  </header>
+  <section class="stats" aria-label="Overview">
+    <div class="stat glass hi"><b id="c24">–</b><span>New in 24 h</span></div>
+    <div class="stat glass"><b id="c7">–</b><span>Last 7 days</span></div>
+    <div class="stat glass"><b id="cR">–</b><span>Strong matches (75+)</span></div>
+    <div class="stat glass"><b id="cA">–</b><span>Applied</span></div>
+  </section>
+  <div class="bar glass">
+    <div class="seg" role="group" aria-label="Published">
+      <button type="button" data-w="1" aria-pressed="false">24 h</button>
+      <button type="button" data-w="7" aria-pressed="true">7 days</button>
+      <button type="button" data-w="all" aria-pressed="false">All open</button>
+    </div>
+    <input type="search" id="q" placeholder="Search" aria-label="Search title, employer, city">
+    <select id="fStatus" aria-label="Status"><option value="">Any status</option><option value="no">Not applied</option><option value="yes">Applied</option></select>
+    <select id="fField" aria-label="Field"><option value="">All fields</option></select>
+    <label class="tog"><input type="checkbox" id="fFit" checked> Hide weak fits</label>
+    <label class="tog"><input type="checkbox" id="fAg"> Hide agencies</label>
+  </div>
+  <main class="grid" id="list"><p class="msg glass" id="status">Loading jobs…</p></main>
+  <p class="foot">Match score = skills /40 + entry level /25 + pay vs your minimum /15 + terms /20, estimated by the AI assistant from each advert against your CV. "Apply" opens the advert; "Mark applied" only records it here. "Agency" = Arbeitnehmerüberlassung (ANÜ). "24 h" counts jobs published today or yesterday. Logos are the companies' web icons, shown for recognition only.</p>
+</div>
+<script id="data" type="application/json">{"meta":{},"jobs":[]}</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const TINTS=["#0071e3","#34a7a0","#e07a3f","#5b6b84","#c2457a","#3c8c4a","#8a6d3b"];
+const okLogo=u=>typeof u==="string"&&(/^data:image\/(png|jpeg|gif|webp|x-icon|vnd\.microsoft\.icon);base64,/.test(u)||/^logos\/[\w.-]+$/.test(u));
+function logo(j){
+  if(okLogo(j.logo))return `<div class="logo"><img src="${esc(j.logo)}" alt="" loading="lazy"></div>`;
+  const e=String(j.employer||"").toLowerCase();
+  const w=e.replace(/\(.*?\)/g,"").replace(/gmbh|gruppe|ag\b|se\b/g,"").trim().split(/[\s.&-]+/).filter(Boolean);
+  const ini=((w[0]||"?")[0]+((w[1]||"")[0]||(w[0]||"")[1]||"")).toUpperCase();
+  let h=0;for(const c of e)h=(h*31+c.charCodeAt(0))>>>0;
+  return `<div class="logo ini" style="background:${TINTS[h%TINTS.length]}">${esc(ini)}</div>`;
+}
+function ring(s){const r=24,C=2*Math.PI*r,v=Math.max(0,Math.min(100,Number(s)||0));const col=v>=75?"var(--blue)":v>=60?"#5aa6f0":"var(--mute)";
+  return `<div class="ring" title="Match score ${esc(v)} / 100"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="${r}" fill="none" style="stroke:var(--hair)" stroke-width="6"/><circle cx="29" cy="29" r="${r}" fill="none" style="stroke:${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C*v/100} ${C}"/></svg><b>${esc(v)}</b></div>`}
+let jobs=[],applied={},meta={},req=null,db=null,cm=null,win="7",mode="local";
+const EMB=(()=>{try{return JSON.parse(document.getElementById("data").textContent)}catch(e){return{jobs:[],meta:{}}}})();
+const LS="bewerbungs-assistent-applied";
+const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){return{}}};
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(applied))}catch(e){}};
+function applyMeta(){if(meta.title)$("mTitle").textContent=meta.title;$("mEye").textContent=meta.eyebrow||"Job search";$("mSub").textContent=meta.subtitle||""}
+const inWin=(j,w)=>w==="all"||(j.published&&j.published>=daysAgo(w==="1"?1:7));
+function card(j){
+  const a=applied[j.id],p=j.parts||{},url=String(j.url||"").startsWith("https://")?j.url:"",fresh=j.published&&j.published>=daysAgo(1);
+  const part=(n,v,m)=>`<div class="part"><span>${n} ${esc(v)}/${m}</span><div class="t"><i style="width:${Math.max(0,Math.min(100,(Number(v)||0)/m*100))}%"></i></div></div>`;
+  return `<article class="card glass${a?" done":""}" data-id="${esc(j.id)}">
+    <div class="top">${logo(j)}<div><p class="ttl">${esc(j.role)}</p><p class="emp">${esc(j.employer)} · ${esc(j.city)}</p></div>${ring(j.score)}</div>
+    <div class="chips">${fresh?'<span class="chip new">New</span>':""}<span class="chip">${esc(j.pubText||"–")}</span><span class="chip money">${esc(j.salary)}</span><span class="chip">${esc(j.field)}</span>${j.agency?'<span class="chip">Agency</span>':""}</div>
+    <span class="status${a?" yes":""}"><i></i>${a?"Applied"+(a.on?" · "+esc(a.on):""):"Not applied yet"}</span>
+    ${j.folder?`<span class="folder">CV &amp; Anschreiben ready</span>`:""}
+    <div class="acts">${url?`<a class="pill primary" href="${esc(url)}" target="_blank" rel="noopener">Apply</a>`:""}<button type="button" class="pill mark" aria-pressed="${a?"true":"false"}" ${(db||mode==="local")?"":"disabled"}><span class="ck"></span>${a?"Applied":"Mark applied"}</button></div>
+    <details><summary>Why it fits</summary>
+      <div class="parts">${part("Skills",p.skills,40)}${part("Level",p.level,25)}${part("Salary",p.salary,15)}${part("Terms",p.terms,20)}</div>
+      <p><b>Fits:</b> ${esc(j.why)}</p><p><b>Check:</b> ${esc(j.gaps)}</p>
+      <p class="small">${esc(j.mode)} · ${esc(j.group)} · Ref. ${esc(j.ref)} · ${esc(j.source||"")} · checked ${esc(j.checked)}</p>
+      ${j.folder?`<p class="small">Folder: ${esc(j.folder)}</p>`:""}
+    </details>
+  </article>`;
+}
+function render(){
+  const q=$("q").value.trim().toLowerCase(),f=$("fField").value,st=$("fStatus").value,hideFit=$("fFit").checked,hideAg=$("fAg").checked;
+  const base=jobs.filter(j=>j.status!=="unavailable"&&!(hideFit&&j.group==="Not a fit"));
+  $("c24").textContent=base.filter(j=>inWin(j,"1")).length;
+  $("c7").textContent=base.filter(j=>inWin(j,"7")).length;
+  $("cR").textContent=base.filter(j=>j.score>=75).length;
+  $("cA").textContent=jobs.filter(j=>applied[j.id]).length;
+  const v=base.filter(j=>inWin(j,win)&&(!f||j.field===f)&&(!hideAg||!j.agency)&&(!st||(st==="yes")===!!applied[j.id])&&(!q||[j.role,j.employer,j.city,j.field].join(" ").toLowerCase().includes(q)));
+  v.sort((a,b)=>b.score-a.score||String(b.published||"").localeCompare(String(a.published||"")));
+  $("list").innerHTML=v.length?v.map(card).join(""):'<p class="msg glass">No jobs in this view. Try “All open”, or press Refresh search.</p>';
+  showReq();
+}
+function showReq(){applyMeta();let t="Last search: "+(meta.lastSearch||"–")+(meta.sources?" · "+meta.sources:"");if(req&&req.status==="pending")t="Refresh requested "+(req.at||"")+" — Claude runs it in your next Claude Code session, or now if one is open.";$("refState").textContent=t}
+function fillFields(){const s=$("fField"),cur=s.value;const fs=[...new Set(jobs.map(j=>j.field))].sort();s.innerHTML='<option value="">All fields</option>'+fs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");s.value=cur}
+document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;win=b.dataset.w;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));render()});
+["q","fField","fStatus","fFit","fAg"].forEach(id=>$(id).addEventListener("input",render));
+$("list").addEventListener("error",e=>{const im=e.target;if(im.tagName==="IMG"){const box=im.parentElement;box.classList.add("ini");box.style.background="#5b6b84";box.textContent="•"}},true);
+$("list").addEventListener("click",async e=>{
+  const b=e.target.closest(".mark");if(!b)return;const id=b.closest(".card").dataset.id;const on=b.getAttribute("aria-pressed")!=="true";
+  if(mode==="local"){if(on)applied[id]={applied:true,on:iso(new Date())};else delete applied[id];saveLocal();render();return}
+  b.disabled=true;
+  try{if(on)await db.doc("applied/"+id).set({applied:true,on:iso(new Date())});else await db.doc("applied/"+id).delete()}
+  catch(err){b.disabled=false;$("refState").textContent="Could not save — try again."}
+});
+const REQ="Refresh my job search: search the job boards again for jobs published in the last 7 days, recheck the open adverts, sync my applied marks into the tracker, and update this dashboard.";
+$("refBtn").addEventListener("click",async()=>{
+  const b=$("refBtn");
+  if(mode==="local"){const list=jobs.filter(j=>applied[j.id]).map(j=>j.id+" "+j.employer+" ("+applied[j.id].on+")").join("; ");
+    const msg="Update my job tracker."+(list?" I marked as applied: "+list+".":" No new applications.");
+    try{await navigator.clipboard.writeText(msg);$("refState").textContent="Copied — paste it into your AI assistant in this kit's folder."}catch(e){$("refState").textContent="Paste this to your AI assistant: "+msg}
+    return}
+  b.disabled=true;b.classList.add("spin");
+  const now=new Date();const stamp=iso(now)+" "+String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  try{if(db)await db.doc("requests/refresh").set({status:"pending",at:stamp})}catch(e){}
+  let sent=false;
+  try{if(cm&&(await cm.canSendToClaude())==="available"){await cm.sendToClaude({anchor:await cm.anchorFor(b),text:REQ});sent=true}}catch(e){}
+  if(sent)$("refState").textContent="Sent to Claude at "+stamp+". New jobs appear here when it finishes.";
+  else{try{await navigator.clipboard.writeText("Update my job tracker")}catch(e){}$("refState").textContent="Saved. No Claude session is open: say “Update my job tracker” to your AI assistant (copied)."}
+  b.disabled=false;b.classList.remove("spin");
+});
+jobs=(EMB.jobs||[]).map(j=>({...j}));meta=EMB.meta||{};applied=loadLocal();fillFields();
+if(jobs.length)render();else{$("status").textContent="No jobs yet — ask your AI assistant to start the kit.";showReq()}
+(async()=>{
+  if(!(window.claude&&typeof window.claude.use==="function"))return;
+  let d=null;try{d=await claude.use("db")}catch(e){}
+  if(!d)return;
+  db=d;mode="db";applied={};
+  claude.use("comments").then(c=>{cm=c}).catch(()=>{});
+  db.collection("jobs").onSnapshot(s=>{jobs=s.docs.map(x=>({...x.data(),id:x.id}));fillFields();if(!jobs.length&&!s.metadata?.fromCache)$("list").innerHTML='<p class="msg glass">No jobs saved yet — press Refresh search.</p>';else render()},()=>{$("status").textContent="Could not load the jobs."});
+  db.collection("applied").onSnapshot(s=>{applied={};s.docs.forEach(x=>{const v=x.data();if(v&&v.applied)applied[x.id]=v});if(jobs.length)render()});
+  db.doc("meta/info").onSnapshot(s=>{meta=s.exists?s.data():{};showReq()});
+  db.doc("requests/refresh").onSnapshot(s=>{req=s.exists?s.data():null;showReq()});
+})();
+}
+</script>
+</body>
+</html>

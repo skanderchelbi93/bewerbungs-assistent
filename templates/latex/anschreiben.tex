@@ -1,0 +1,42 @@
+\documentclass[11pt,a4paper,sans]{moderncv}
+% Anschreiben template. One page. No "Anlagen" line. Rules: docs/rules.md.
+% For: [[EMPLOYER]] - [[ROLE]] - ref [[REF]]
+\moderncvstyle{banking}
+\moderncvcolor{blue}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage[scale=0.82, top=1.5cm, bottom=1.5cm]{geometry}
+
+\name{[[FIRST]]}{[[LAST]]}
+\title{[[SHORT HEADLINE]]}
+\address{[[STREET]]}{[[POSTCODE CITY]]}{}
+\phone[mobile]{[[PHONE]]}
+\email{[[EMAIL]]}
+
+\begin{document}
+
+\recipient{[[Company name]]}{[[Street or department]]\\[[Postcode City]]}
+\date{[[DD. Monat YYYY]]}
+\opening{[[Sehr geehrte Frau X, / Sehr geehrter Herr Y, / Sehr geehrte Damen und Herren,]]}
+\closing{Mit freundlichen Grüßen}
+\makelettertitle
+
+\textbf{Bewerbung als [[Job title from the advert]] -- [[Referenz / Kennziffer]]}
+
+\medskip
+
+[[Paragraph 1 - hook: one concrete thing from the advert and why you apply.]]
+
+[[Paragraph 2 - employer need 1 (+2) matched to real experience: names, tools, results.]]
+
+[[Paragraph 3 - employer need 3 matched to experience; name any gap honestly ("arbeite mich gezielt ein").]]
+
+[[Paragraph 4 - working style, languages (confirmed levels), only confirmed extras like Führerschein.]]
+
+[[Paragraph 5 - availability (date, Vollzeit/Werkstudent hours) and closing sentence.]]
+
+\makeletterclosing
+
+\end{document}
